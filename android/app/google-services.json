@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "454167974982",
+    "project_id": "office-app-6dd2d",
+    "storage_bucket": "office-app-6dd2d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:454167974982:android:ad298de64c06f1ac54e647",
+        "android_client_info": {
+          "package_name": "com.cognitix.officeflow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpjapxezlzu6enrfWElTYmYpOUEmK2fk4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

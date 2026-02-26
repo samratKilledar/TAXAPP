@@ -1,0 +1,2 @@
+export const API_URL ='https://script.google.com/macros/s/AKfycbyA_21JRYOrG_V9KxaEfwSNAXttAciOgte94CJJIPkxVwd6pJBIPVu-QjZAheUFiTX9/exec';
+export const API_URL_SCHEMADETAILS='https://script.google.com/macros/s/AKfycbyJ7SIGXDqeABOHfozQd9AR0frpnNC3S93KERyXD-IKr0TDr2pTEYsvx2m_ANgd4abv/exec';
