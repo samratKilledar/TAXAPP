@@ -239,6 +239,8 @@ const verifyOtp = async () => {
         }
 
         await AsyncStorage.setItem('adminToken', 'admin_session');
+        await AsyncStorage.setItem('adminName',adminName);
+        await AsyncStorage.setItem('adminMobile',adminMobile);
         await AsyncStorage.setItem(
           'rememberAdmin',
           rememberAdmin ? 'true' : 'false',

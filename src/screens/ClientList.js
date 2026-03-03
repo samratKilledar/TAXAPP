@@ -468,6 +468,7 @@ const fetchClients = async () => {
               keyboardType="numeric"
               value={paymentAmount}
               onChangeText={setPaymentAmount}
+              
             />
 
             <View style={styles.modalButtonRow}>
@@ -644,6 +645,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
     marginBottom: 20,
+    color: '#2c3e50',
   },
 
   modalButtonRow: {

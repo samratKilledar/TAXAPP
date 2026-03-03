@@ -70,6 +70,8 @@ import VisitPlaceScreenList from '../screens/visit/VisitPlaceScreenList';
 import ApplySchemeScreen from '../screens/clientApply/ApplySchemeScreen';
 import ApplicationsListScreen from '../screens/clientApply/ApplyListScemeScreen';
 import UserFeesScreen from '../screens/clientApply/UserFeesScreen';
+import TaskScreen from '../screens/task/TaskScreen';
+import ReportScreen from '../screens/task/ReportScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -126,6 +128,8 @@ export default function AppNavigator() {
             <Stack.Screen name="ApplySchemeScreen" component={ApplySchemeScreen} />
             <Stack.Screen name="ApplicationsListScreen" component={ApplicationsListScreen}/>
             <Stack.Screen name="UserFeesScreen" component={UserFeesScreen}/>
+            <Stack.Screen name="TaskScreen" component={TaskScreen}/>
+            <Stack.Screen name="ReportScreen" component={ReportScreen}/>
           </>
         ) : (
           <Stack.Screen name="LoginScreen">

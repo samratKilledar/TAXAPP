@@ -9,7 +9,8 @@ import {
   StatusBar,
   Alert,
   Platform,
-  Image,ActivityIndicator
+  Image,
+  ActivityIndicator,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Animatable from 'react-native-animatable';
@@ -17,17 +18,19 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {CommonActions} from '@react-navigation/native';
 import Carousel from 'react-native-reanimated-carousel';
 import ImageView from 'react-native-image-viewing';
-import { API_URL } from '../config/constants';
+import {API_URL} from '../config/constants';
 import COLORS from '../config/colors';
 
-const { width, height } = Dimensions.get('window');
-const BANNER_HEIGHT = width * 0.5; 
+const {width, height} = Dimensions.get('window');
+const BANNER_HEIGHT = width * 0.5;
 const BANNERS = [
-  { uri: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=2000' },
-  { uri: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=2000' },
-  
+  {
+    uri: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=2000',
+  },
+  {
+    uri: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=2000',
+  },
 ];
-
 
 // const COLORS = {
 //   primary: '#1a237e',
@@ -78,13 +81,24 @@ const ADMIN_MENU = [
     screen: 'TotalSchemeScreen',
     icon: 'view-list',
   },
-   {
+  {
     id: '9',
     title: 'Applied Scheme',
     screen: 'ApplicationsListScreen',
     icon: 'file-document-edit',
   },
-
+  {
+    id:'10',
+    title:'Task Status',
+    screen:'TaskScreen',
+    icon: 'ticket-outline'
+  },
+  // {
+  //   id:'11',
+  //   title:'Task Report',
+  //   screen:'ReportScreen',
+  //   icon: 'file-documnet'
+  // }
 ];
 
 const USER_MENU = [
@@ -103,7 +117,7 @@ const USER_MENU = [
   {
     id: '3',
     title: 'My Fees',
-    screen: 'UserFeesScreen',   // 🔥 new screen
+    screen: 'UserFeesScreen', // 🔥 new screen
     icon: 'cash-multiple',
   },
   // {
@@ -138,46 +152,45 @@ const DashboardScreen = ({navigation, refreshAuth}) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [clientName, setClientName] = useState('');
 
-const [visible, setIsVisible] = useState(false);
-const [currentIndex, setCurrentIndex] = useState(0);
+  const [visible, setIsVisible] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-const [visitBanners, setVisitBanners] = useState([]);
-const [bannerLoading, setBannerLoading] = useState(true);
+  const [visitBanners, setVisitBanners] = useState([]);
+  const [bannerLoading, setBannerLoading] = useState(true);
 
-useEffect(() => {
-  fetchVisitImages();
-}, []);
+  useEffect(() => {
+    fetchVisitImages();
+  }, []);
 
-const fetchVisitImages = async () => {
-  try {
-    setBannerLoading(true);
+  const fetchVisitImages = async () => {
+    try {
+      setBannerLoading(true);
 
-    const res = await fetch(`${API_URL}?type=visitLogs`);
-    const json = await res.json();
+      const res = await fetch(`${API_URL}?type=visitLogs`);
+      const json = await res.json();
 
-    if (json.status === 'success') {
-      const allImages = json.visits.flatMap(v =>
-        (v.images || []).map(url => ({ uri: url }))
-      );
+      if (json.status === 'success') {
+        const allImages = json.visits.flatMap(v =>
+          (v.images || []).map(url => ({uri: url})),
+        );
 
-      setVisitBanners(allImages.length ? allImages : BANNERS);
-    } else {
+        setVisitBanners(allImages.length ? allImages : BANNERS);
+      } else {
+        setVisitBanners(BANNERS);
+      }
+    } catch (err) {
+      console.log('Visit fetch error', err);
       setVisitBanners(BANNERS);
+    } finally {
+      setBannerLoading(false);
     }
-
-  } catch (err) {
-    console.log('Visit fetch error', err);
-    setVisitBanners(BANNERS);
-  } finally {
-    setBannerLoading(false);
-  }
-};
-
+  };
 
   useEffect(() => {
     const loadUserData = async () => {
       const name = await AsyncStorage.getItem('adminName');
       const mobile = await AsyncStorage.getItem('adminMobile');
+      
       const token = await AsyncStorage.getItem('adminToken');
       if (token === 'admin_session') {
         setAdminName(name || 'Administrator');
@@ -229,57 +242,56 @@ const fetchVisitImages = async () => {
       },
     ]);
   };
-const renderItem = ({item, index}) => (
-  <Animatable.View
-    animation="fadeInUp"
-    delay={index * 120}
-    duration={700}
-    useNativeDriver
-    style={styles.cardWrapper}>
-    
-    <TouchableOpacity
-      activeOpacity={0.85}
-      style={styles.card}
-      onPressIn={e => {
-        e.currentTarget.setNativeProps({
-          style: { transform: [{ scale: 0.96 }] },
-        });
-      }}
-      onPressOut={e => {
-        e.currentTarget.setNativeProps({
-          style: { transform: [{ scale: 1 }] },
-        });
-      }}
-      onPress={() => {
-        if (item.title === 'Apply Scheme') {
-          navigation.navigate(item.screen, { fromApply: true });
-        } else {
-          navigation.navigate(item.screen, { fromApply: false });
-        }
-      }}>
-      
-      {/* Floating Icon */}
-      <Animatable.View
-        animation="bounceIn"
-        delay={300 + index * 100}
-        duration={1200}
-        iterationCount="infinite"
-        direction="alternate"
-        style={styles.iconBox}>
-        <Icon name={item.icon} size={28} color={COLORS.primary} />
-      </Animatable.View>
+  const renderItem = ({item, index}) => (
+    <Animatable.View
+      animation="fadeInUp"
+      easing="ease-out"
+      delay={index * 250}
+      duration={800}
+      useNativeDriver
+      style={styles.cardWrapper}>
+      <TouchableOpacity
+        activeOpacity={0.85}
+        style={styles.card}
+        onPressIn={e => {
+          e.currentTarget.setNativeProps({
+            style: {transform: [{scale: 0.96}]},
+          });
+        }}
+        onPressOut={e => {
+          e.currentTarget.setNativeProps({
+            style: {transform: [{scale: 1}]},
+          });
+        }}
+        onPress={() => {
+          if (item.title === 'Apply Scheme') {
+            navigation.navigate(item.screen, {fromApply: true});
+          } else {
+            navigation.navigate(item.screen, {fromApply: false});
+          }
+        }}>
+        {/* Floating Icon */}
+        <Animatable.View
+          animation="bounceIn"
+          delay={300 + index * 100}
+          duration={1200}
+          iterationCount="infinite"
+          direction="alternate"
+          style={styles.iconBox}>
+          <Icon name={item.icon} size={28} color={COLORS.primary} />
+        </Animatable.View>
 
-      <Text style={styles.cardText}>{item.title}</Text>
+        <Text style={styles.cardText}>{item.title}</Text>
 
-      <Icon
-        name="chevron-right"
-        size={15}
-        color={ COLORS.textMuted}
-        style={styles.arrow}
-      />
-    </TouchableOpacity>
-  </Animatable.View>
-);
+        <Icon
+          name="chevron-right"
+          size={15}
+          color={COLORS.textMuted}
+          style={styles.arrow}
+        />
+      </TouchableOpacity>
+    </Animatable.View>
+  );
 
   return (
     <View style={styles.container}>
@@ -295,7 +307,7 @@ const renderItem = ({item, index}) => (
               animation="fadeInLeft"
               delay={200}
               style={styles.welcome}>
-              Hello,
+              Hello, 
             </Animatable.Text>
             <Animatable.Text
               animation="fadeInLeft"
@@ -329,44 +341,44 @@ const renderItem = ({item, index}) => (
         </View>
       </Animatable.View>
       {/* 🔥 BANNER CAROUSEL */}
-  
-  <View style={{flex: 1, marginTop: 20}}>
-  <Animatable.View animation="fadeInUp" delay={200}>
+      <View style={{flex: 1, marginTop: 20}}>
+        <Animatable.View animation="fadeInUp" delay={200}>
+          {bannerLoading ? (
+            <View style={styles.bannerLoader}>
+              <ActivityIndicator size="large" color={COLORS.primary} />
+              <Text style={styles.loadingText}>Loading banners...</Text>
+            </View>
+          ) : (
+            <Carousel
+              loop
+              width={width}
+              height={BANNER_HEIGHT}
+              autoPlay
+              autoPlayInterval={3000}
+              scrollAnimationDuration={1000}
+              data={visitBanners}
+              renderItem={({item, index}) => (
+                <View style={styles.bannerCard}>
+                  <TouchableOpacity
+                    activeOpacity={0.9}
+                    onPress={() => {
+                      setCurrentIndex(index);
+                      setIsVisible(true);
+                    }}>
+                    <Image
+                      source={{uri: item.uri}}
+                      style={styles.bannerImage}
+                    />
+                  </TouchableOpacity>
+                </View>
+              )}
+            />
+          )}
 
-    {bannerLoading ? (
-      <View style={styles.bannerLoader}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={styles.loadingText}>Loading banners...</Text>
+        </Animatable.View>
+
       </View>
-    ) : (
-      <Carousel
-        loop
-        width={width}
-        height={BANNER_HEIGHT}
-        autoPlay
-        autoPlayInterval={3000}
-        scrollAnimationDuration={1000}
-        data={visitBanners}
-        renderItem={({ item, index }) => (
-          <View style={styles.bannerCard}>
-            <TouchableOpacity
-              activeOpacity={0.9}
-              onPress={() => {
-                setCurrentIndex(index);
-                setIsVisible(true);
-              }}>
-              <Image
-                source={{ uri: item.uri }}
-                style={styles.bannerImage}
-              />
-            </TouchableOpacity>
-          </View>
-        )}
-      />
-    )}
-
-  </Animatable.View>
-</View>
+      
       <View style={{flex: 2}}>
         <Animatable.View
           animation="fadeInUp"
@@ -383,14 +395,12 @@ const renderItem = ({item, index}) => (
           />
         </Animatable.View>
       </View>
-     <ImageView images={visitBanners}
-
-  imageIndex={currentIndex}
-  visible={visible}
-  onRequestClose={() => setIsVisible(false)}
-/>
-
-
+      <ImageView
+        images={visitBanners}
+        imageIndex={currentIndex}
+        visible={visible}
+        onRequestClose={() => setIsVisible(false)}
+      />
     </View>
   );
 };
@@ -428,7 +438,7 @@ const styles = StyleSheet.create({
   },
 
   welcome: {
-color: COLORS.lightGray,
+    color: COLORS.lightGray,
     fontSize: 20,
     fontWeight: '600',
   },
@@ -462,7 +472,7 @@ color: COLORS.lightGray,
   },
 
   logoutBtn: {
-backgroundColor: COLORS.overlay,
+    backgroundColor: COLORS.overlay,
     padding: 8,
     borderRadius: 10,
   },
@@ -487,23 +497,8 @@ backgroundColor: COLORS.overlay,
     marginBottom: 18,
   },
 
-  // card: {
-  //   backgroundColor: COLORS.white,
-  //   height: 110, // 🔥 smaller
-  //   borderRadius: 18,
-  //   paddingVertical: 12,
-  //   paddingHorizontal: 8,
-  //   justifyContent: 'center',
-  //   alignItems: 'center',
-  //   elevation: 3,
-  //   shadowColor: '#000',
-  //   shadowOpacity: 0.08,
-  //   shadowRadius: 6,
-  //   shadowOffset: {width: 0, height: 3},
-  // },
-
   iconBox: {
-backgroundColor: COLORS.light,
+    backgroundColor: COLORS.light,
     padding: 10,
     borderRadius: 14,
     marginBottom: 8,
@@ -516,39 +511,38 @@ backgroundColor: COLORS.light,
     textAlign: 'center',
   },
 
-bannerCard: {
-  width: width - 30,     // full width with margin
-  alignSelf: 'center',
-  borderRadius: 22,
-  overflow: 'hidden',
-  elevation: 6,
-  shadowColor: '#000',
-  shadowOpacity: 0.15,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 4 },
-},
-bannerLoader: {
-  height: BANNER_HEIGHT,
-  justifyContent: 'center',
-  alignItems: 'center',
-  backgroundColor: COLORS.white,
-  borderRadius: 20,
-  marginHorizontal: 15,
-  elevation: 4,
-},
+  bannerCard: {
+    width: width - 30, // full width with margin
+    alignSelf: 'center',
+    borderRadius: 22,
+    overflow: 'hidden',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    shadowOffset: {width: 0, height: 4},
+  },
+  bannerLoader: {
+    height: BANNER_HEIGHT,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderRadius: 20,
+    marginHorizontal: 15,
+    elevation: 4,
+  },
 
-loadingText: {
-  marginTop: 10,
-  fontSize: 14,
-  color: COLORS.textMuted,
-},
+  loadingText: {
+    marginTop: 10,
+    fontSize: 14,
+    color: COLORS.textMuted,
+  },
 
- bannerImage: {
-  width: '100%',
-  height: '100%',
-  resizeMode: 'cover',   // 🔥 keeps image proportional
-},
-
+  bannerImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover', // 🔥 keeps image proportional
+  },
 
   arrow: {
     position: 'absolute',
@@ -557,37 +551,35 @@ loadingText: {
   },
 
   card: {
-  backgroundColor: COLORS.white,
-  height: 115,
-  borderRadius: 20,
-  paddingVertical: 14,
-  paddingHorizontal: 10,
-  justifyContent: 'center',
-  alignItems: 'center',
+    backgroundColor: COLORS.white,
+    height: 115,
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
 
-  // 🔥 Floating card feel
-  elevation: 6,
-  shadowColor: COLORS.primary,
-  shadowOpacity: 0.12,
-  shadowRadius: 10,
-  shadowOffset: { width: 0, height: 6 },
+    // 🔥 Floating card feel
+    elevation: 6,
+    shadowColor: COLORS.primary,
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    shadowOffset: {width: 0, height: 6},
 
-  borderWidth: 1,
-  borderColor: COLORS.borderLight,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
+  },
 
-},
+  iconBox: {
+    backgroundColor: COLORS.borderLight,
+    padding: 12,
+    borderRadius: 16,
+    marginBottom: 8,
 
-iconBox: {
-  backgroundColor: COLORS.borderLight,
-  padding: 12,
-  borderRadius: 16,
-  marginBottom: 8,
-
-  // glow effect
-  shadowColor: COLORS.primary,
-  shadowOpacity: 0.2,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 3 },
-},
-
+    // glow effect
+    shadowColor: COLORS.primary,
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    shadowOffset: {width: 0, height: 3},
+  },
 });
